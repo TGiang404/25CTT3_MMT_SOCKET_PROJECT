@@ -96,12 +96,53 @@ cd 25CTT3_MMT_SOCKET_PROJECT
 python --version
 ```
 
+## ⚙️ Installation
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/TGiang404/25CTT3_MMT_SOCKET_PROJECT.git
+```
+
+### 2. Navigate to the project directory
+
+```bash
+cd 25CTT3_MMT_SOCKET_PROJECT
+```
+
+### 3. Check Python version
+
+```bash
+python --version
+```
+
 Python 3.10.x is recommended.
 
-### 4. Run the project
+### 4. Install required library
 
-No additional package installation is required because the `socket` library is included in Python's standard library.
+Install `prompt_toolkit` using pip:
 
+```bash
+pip install prompt_toolkit
+```
+
+### 5. Check prompt_toolkit version
+
+Verify that `prompt_toolkit` has been installed successfully:
+
+```bash
+pip show prompt_toolkit
+```
+Prompt_toolkit 3.x.x is recommended.
+Alternatively, check the version directly using Python:
+
+```bash
+python -c "import prompt_toolkit; print(prompt_toolkit.__version__)"
+```
+
+### 6. Run the project
+
+The project uses Python's built-in `socket` library and `prompt_toolkit` for interactive terminal input.
 ## 🚀 How to Run
 
 ### TCP Communication
