@@ -248,3 +248,177 @@ def stop_udp(sender_socket, listener_socket, sender_thread, listener_thread, sto
 
     sender_socket.close()
     listener_socket.close()
+
+
+# ========== EVENT DISPLAY ==========
+def on_event(event, info):
+    name = info["name"]
+    ip = info["ip"]
+    tcp_port = info["tcp_port"]
+    status = info["status"]
+
+    if event == "new":
+        print(f"\n[NEW] {name} - {ip}:{tcp_port} - {status}")
+
+    elif event == "updated":
+        print(f"\n[UPDATED] {name} - {status}")
+
+    elif event == "offline":
+        print(f"\n[OFFLINE] {name}")
+
+
+# ========== MAIN ==========
+def main():
+
+    # 1. Nhap thong tin ca nhan
+    name = input("Enter your name: ")
+    tcp_port = int(input("Enter TCP port: "))
+
+    local_info = {
+        "name": name,
+        "tcp_port": tcp_port,
+        "status": "online"
+    }
+
+    # 2. Khoi tao cac bien quan ly
+    peers = {}
+
+    peers_lock = threading.Lock()
+    status_lock = threading.Lock()
+    stop_event = threading.Event()
+
+    # 3. Chon che do test
+    print("1. Sender + Listener")
+    print("2. Sender only")
+
+    mode = input("Select mode: ")
+
+    if mode not in ("1", "2"):
+        print("Invalid mode!")
+        return
+
+    # 4. Khoi tao UDP socket
+    sender_socket = setup_sender()
+    sender_address = sender_socket.getsockname()
+
+    if mode == "1":
+        listener_socket = setup_listener()
+
+    # 5. Khoi tao Sender thread
+    sender_thread = threading.Thread(
+        target=broadcast_loop,
+        args=(
+            sender_socket,
+            local_info,
+            status_lock,
+            stop_event
+        )
+    )
+
+    # 6. Khoi tao Listener thread
+    if mode == "1":
+        listener_thread = threading.Thread(
+            target=listen_loop,
+            args=(
+                listener_socket,
+                peers,
+                peers_lock,
+                stop_event,
+                sender_address,
+                on_event
+            )
+        )
+
+        listener_thread.start()
+
+    sender_thread.start()
+
+    # 7. Hien thi cac lenh
+    print("\n===== UDP PEER DISCOVERY =====")
+    print("Name:", name)
+    print("TCP port:", tcp_port)
+    print("UDP address:", sender_address)
+
+    print("\nCommands:")
+    print("/list")
+    print("/online")
+    print("/away")
+    print("/quit")
+
+    # 8. Xu ly lenh nguoi dung
+    try:
+        while not stop_event.is_set():
+
+            command = input("\n> ").strip()
+
+            if command == "/list":
+
+                peer_list = get_peers(peers, peers_lock)
+
+                print("\n===== PEER LIST =====")
+
+                if len(peer_list) == 0:
+                    print("No peers found.")
+
+                else:
+                    for peer in peer_list:
+                        print(
+                            peer["name"],
+                            peer["ip"],
+                            peer["tcp_port"],
+                            peer["status"]
+                        )
+
+            elif command == "/online":
+
+                set_status(
+                    sender_socket,
+                    local_info,
+                    status_lock,
+                    "online"
+                )
+
+                print("Your status: online")
+
+            elif command == "/away":
+
+                set_status(
+                    sender_socket,
+                    local_info,
+                    status_lock,
+                    "away"
+                )
+
+                print("Your status: away")
+
+            elif command == "/quit":
+                break
+
+            else:
+                print("Invalid command!")
+
+    except KeyboardInterrupt:
+        pass
+
+    # 9. Dong chuong trinh
+    finally:
+
+        if mode == "1":
+            stop_udp(
+                sender_socket,
+                listener_socket,
+                sender_thread,
+                listener_thread,
+                stop_event
+            )
+
+        else:
+            stop_event.set()
+            sender_thread.join()
+            sender_socket.close()
+
+        print("UDP stopped.")
+
+
+if __name__ == "__main__":
+    main()
