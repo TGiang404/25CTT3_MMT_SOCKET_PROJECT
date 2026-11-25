@@ -3,6 +3,7 @@ import threading
 import json
 import time
 import uuid
+import os
 from prompt_toolkit import PromptSession
 from prompt_toolkit.patch_stdout import patch_stdout
 # CONFIG
@@ -391,6 +392,136 @@ def switch_chat(peer_name):
 
     print(f"[CHAT] Now chatting with {peer_name}")
 
+#SEND FILE
+
+def receive_exact(reader, size, output_file, peer_name):
+    """Receive file data in chunks."""
+
+    received = 0
+    chunk_size = 4096
+
+    while received < size:
+        chunk = reader.read(min(chunk_size, size - received))
+
+        if not chunk:
+            raise ConnectionError("File transfer interrupted")
+
+        output_file.write(chunk)
+        received += len(chunk)
+
+        percent = received * 100 / size if size else 100
+
+        print(
+            f"\r[RECEIVING {peer_name}] {percent:.1f}%",
+            end="",
+            flush=True
+        )
+
+    print(f"\n[RECEIVED] File from {peer_name}")
+
+
+def receive_file(peer_name, reader):
+    """Receive a file on a separate TCP connection."""
+
+    header_line = reader.readline()
+
+    if not header_line:
+        return
+
+    header = json.loads(header_line.decode())
+
+    if header.get("type") != "file":
+        return
+
+    filename = os.path.basename(header.get("filename", ""))
+
+    if not filename or filename in (".", ".."):
+        return
+
+    size = header.get("size")
+
+    if not isinstance(size, int) or size < 0:
+        return
+
+    path = os.path.join("downloads", filename)
+
+    # Avoid overwriting an existing file
+    base, ext = os.path.splitext(filename)
+    index = 1
+
+    while os.path.exists(path):
+        path = os.path.join(
+            "downloads",
+            f"{base}_{index}{ext}"
+        )
+        index += 1
+
+    with open(path, "wb") as f:
+        receive_exact(reader, size, f, peer_name)
+
+    print(f"[SAVED] {path}")
+
+
+def send_file(peer_name, filepath):
+    """Send file in its own thread."""
+
+    with lock:
+        peer = peers.get(peer_name)
+
+    if not peer:
+        print("[ERROR] Peer is offline")
+        return
+
+    if not os.path.isfile(filepath):
+        print("[ERROR] File not found")
+        return
+
+    try:
+        size = os.path.getsize(filepath)
+        filename = os.path.basename(filepath)
+
+        sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+
+        sock.connect((peer["ip"], peer["tcp_port"]))
+
+        send_json(sock, {
+            "type": "hello",
+            "name": name,
+            "purpose": "file"
+        })
+
+        send_json(sock, {
+            "type": "file",
+            "filename": filename,
+            "size": size
+        })
+
+        sent = 0
+
+        with open(filepath, "rb") as f:
+            while True:
+                chunk = f.read(4096)
+
+                if not chunk:
+                    break
+
+                sock.sendall(chunk)
+                sent += len(chunk)
+
+                percent = sent * 100 / size if size else 100
+
+                print(
+                    f"\r[SENDING {filename}] {percent:.1f}%",
+                    end="",
+                    flush=True
+                )
+
+        print(f"\n[SENT] {filename} to {peer_name}")
+        sock.close()
+
+    except OSError as e:
+        print(f"\n[FILE ERROR] {e}")
+
 
 def handle_tcp_connection(sock, address):
     reader = sock.makefile("rb")
@@ -415,8 +546,8 @@ def handle_tcp_connection(sock, address):
         if purpose == "chat":
             accept_chat(peer_name, sock, reader)
 
-        # elif purpose == "file":
-        #     receive_file(peer_name, reader)
+        elif purpose == "file":
+            receive_file(peer_name, reader)
 
     except (OSError, ValueError, ConnectionError) as e:
         print(f"\n[TCP ERROR] {e}")
@@ -563,17 +694,17 @@ def command_loop():
                     switch_chat(peer_name)
 
                 # /send <file>
-                # elif command == "/send":
-                #     if not argument:
-                #         print("Usage: /send <file>")
-                #         continue
-                #
-                #     if not current_partner:
-                #         print("[ERROR] You are not in a chat.")
-                #         continue
-                #
-                #     # Gửi file cho người đang chat
-                #     send_file(current_partner, argument)
+                elif command == "/send":
+                    if not argument:
+                        print("Usage: /send <file>")
+                        continue
+
+                    if not current_partner:
+                        print("[ERROR] You are not in a chat.")
+                        continue
+
+                    # Gửi file cho người đang chat
+                    send_file(current_partner, argument)
 
                 # /leave
                 elif command == "/leave":
