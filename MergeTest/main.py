@@ -476,7 +476,7 @@ def main():
     parser.add_argument("--brcast", default=udp_discovery.BROADCAST_IP, help="Broadcast IP (default: 255.255.255.255)")
     args = parser.parse_args()
 
-    my_name = args.name.strip() if args.name else input("Enter your username: ").strip()
+    my_name = args.name.strip()
     if not my_name or "|" in my_name:
         print(f"{RED}[ERROR] Invalid username (cannot be empty or contain '|')")
         return

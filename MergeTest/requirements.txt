@@ -1,2 +1,2 @@
-colorma
+colorama
 prompt_toolkit
