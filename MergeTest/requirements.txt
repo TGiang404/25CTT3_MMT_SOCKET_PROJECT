@@ -1,2 +1,2 @@
 colorma
-prompt_tookit
+prompt_toolkit

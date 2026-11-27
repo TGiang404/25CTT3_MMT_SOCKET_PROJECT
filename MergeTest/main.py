@@ -52,7 +52,7 @@ def on_peer_event(event, info):
         )
     elif event == "offline":
         print(
-            f"{LIGHT_RED}[-] {CYAN}{peer_name}{RESET_COLOR} went away"
+            f"{LIGHT_RED}[-] {CYAN}{peer_name}{RESET_COLOR} went offline"
         )
 
 def get_sorted_peers():
