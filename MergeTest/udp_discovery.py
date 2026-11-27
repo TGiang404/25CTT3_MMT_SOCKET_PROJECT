@@ -53,7 +53,7 @@ def setup_listener(listen_ip="0.0.0.0"):
     udp_socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
     if hasattr(socket, "SO_REUSEPORT"):
         try:
-            udp_socket.setsockopt(socket.SOL_SOCKET, socket.SOREUSEPORT, 1)
+            udp_socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEPORT, 1)
         except OSError:
             pass
     udp_socket.bind((listen_ip, UDP_PORT))
