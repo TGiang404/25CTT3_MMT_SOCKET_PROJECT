@@ -1,0 +1,4 @@
+downloads/
+*.bin
+*_chat_with_*.json
+__pycache__/
