@@ -44,11 +44,11 @@ def on_peer_event(event, info):
     if event == "new":
         print(
             f"{GREEN}[+] {CYAN}{peer_name}{RESET_COLOR} joined "
-            f"({info["ip"]}:{info["tcp_port"]}) [{info["status"]}]"
+            f"({info['ip']}:{info['tcp_port']}) [{info['status']}]"
         )
     elif event == "updated":
         print(
-            f"{YELLOW}[*] {CYAN}{peer_name}{RESET_COLOR} is now {info["status"]}"
+            f"{YELLOW}[*] {CYAN}{peer_name}{RESET_COLOR} is now {info['status']}"
         )
     elif event == "offline":
         print(
@@ -165,7 +165,7 @@ def print_chat_history(filename):
           
     for message in history[-10:]:
         print(
-            f"[{message.get("Time", "")}] {CYAN}{message["Sender"]}: {RESET_COLOR}{message["Message"]}"
+            f"[{message.get("Time", "")}] {CYAN}{message['Sender']}: {RESET_COLOR}{message['Message']}"
         )
 
 # ========== Send File Multi Thread (OFFER -> DOWNLOAD_REQUEST) ==========
@@ -582,7 +582,7 @@ def main():
                         print(f"{LIGHT_RED}[-] User '{target}' not found or offline.")
                         continue
                     if peer["status"] == "offline":
-                        print(f"{LIGHT_RED}[-] User {peer["name"]} is offline")
+                        print(f"{LIGHT_RED}[-] User {peer['name']} is offline")
                         continue
                     chat_room_loop(my_name, peer["name"], peer["ip"], peer["tcp_port"])
 
