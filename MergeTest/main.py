@@ -471,7 +471,7 @@ def chat_room_loop(my_name, friend_name, friend_ip, friend_tcp_port):
 
 def main():
     parser = argparse.ArgumentParser(description="P2P LAN Chat & File Transfer")
-    parser.add_argument("--name", help="Your Username")
+    parser.add_argument("--name", required=True, help="Your Username")
     parser.add_argument("--tcp-port", type=int, default=5001, help="Your TCP Port (default: 5001)")
     parser.add_argument("--brcast", default=udp_discovery.BROADCAST_IP, help="Broadcast IP (default: 255.255.255.255)")
     args = parser.parse_args()
@@ -583,6 +583,7 @@ def main():
                         continue
                     if peer["status"] == "offline":
                         print(f"{LIGHT_RED}[-] User {peer["name"]} is offline")
+                        continue
                     chat_room_loop(my_name, peer["name"], peer["ip"], peer["tcp_port"])
 
                 elif command == "/quit":
