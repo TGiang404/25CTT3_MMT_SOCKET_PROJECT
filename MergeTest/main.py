@@ -50,7 +50,7 @@ def on_peer_event(event, info):
         print(
             f"{YELLOW}[*] {CYAN}{peer_name}{RESET_COLOR} is now {info["status"]}"
         )
-    elif event == "away":
+    elif event == "offline":
         print(
             f"{LIGHT_RED}[-] {CYAN}{peer_name}{RESET_COLOR} went away"
         )
@@ -89,7 +89,12 @@ def show_user_list():
             for idx, peer in enumerate(peer_list, start=1):
                 p_name = peer["name"]
                 p_status = peer["status"]
-                status_color = GREEN if p_status == "online" else YELLOW
+                if p_status == "online":
+                    status_color = GREEN
+                elif p_status == "away":
+                    status_color = YELLOW
+                else:
+                    status_color = LIGHT_RED
                 unread = UNREAD_MESSAGE.get(p_name, 0)
                 unread_str = f"{LIGHT_YELLOW}{unread} new{RESET_COLOR}" if unread > 0 else "-"
                 print(
@@ -576,6 +581,8 @@ def main():
                     if not peer:
                         print(f"{LIGHT_RED}[-] User '{target}' not found or offline.")
                         continue
+                    if peer["status"] == "offline":
+                        print(f"{LIGHT_RED}[-] User {peer["name"]} is offline")
                     chat_room_loop(my_name, peer["name"], peer["ip"], peer["tcp_port"])
 
                 elif command == "/quit":

@@ -178,9 +178,9 @@ def remove_timed_out_peers(peers, peers_lock):
         for key, peer in list(peers.items()):
             elapsed = current_time - peer.last_seen
 
-            if elapsed > PEER_TIMEOUT:
+            if elapsed > PEER_TIMEOUT and peer.status != "offline":
+                peer.status = "offline"
                 expired.append(peer_to_dict(peer))
-                del peers[key]
 
     return expired
 
